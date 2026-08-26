@@ -891,6 +891,20 @@ def create_booking():
     if is_colliding:
         return jsonify({'error': msg}), 409
 
+    user_id = user.get('user_id')
+    try:
+        req_in = datetime.date.fromisoformat(check_in.split('T')[0])
+        req_out = datetime.date.fromisoformat(check_out.split('T')[0])
+        for b in get_bookings():
+            if (b.get('user_id') == user_id and b.get('room_id') == room_id
+                    and b.get('booking_status') != 'Cancelled'):
+                b_in = datetime.date.fromisoformat(b['check_in'].split('T')[0])
+                b_out = datetime.date.fromisoformat(b['check_out'].split('T')[0])
+                if b_in < req_out and b_out > req_in:
+                    return jsonify({'error': 'You already have an active booking for this room on the selected dates. Please check My Bookings.'}), 409
+    except Exception:
+        pass
+
     rooms = get_rooms()
     room = next((r for r in rooms if r['id'] == room_id), None)
     if not room:
@@ -997,6 +1011,12 @@ def create_table_booking():
     if not date or not time_slot:
         return jsonify({'error': 'Reservation date and time slot are required'}), 400
 
+    user_id = user.get('user_id')
+    for b in get_table_bookings():
+        if (b.get('user_id') == user_id and b.get('date') == date
+                and b.get('time_slot') == time_slot and b.get('status') != 'Cancelled'):
+            return jsonify({'error': 'You already have a table reservation for this date and time slot. Please check My Bookings.'}), 409
+
     booking = {
         'id': f"TB-{uuid.uuid4().hex[:6].upper()}",
         'user_id': user.get('user_id'),
@@ -1071,6 +1091,12 @@ def create_pool_booking():
 
     if not date or not slot:
         return jsonify({'error': 'Pass date and swimming slot are required'}), 400
+
+    user_id = user.get('user_id')
+    for b in get_pool_bookings():
+        if (b.get('user_id') == user_id and b.get('date') == date
+                and b.get('slot') == slot and b.get('status') != 'Cancelled'):
+            return jsonify({'error': 'You already have a pool pass for this date and slot. Please check My Bookings.'}), 409
 
     pass_rate_adult = 400
     pass_rate_child = 250

@@ -5,7 +5,7 @@ import { useModal } from '../context/ModalContext';
 
 export const Dining = () => {
   const { user, token, openLoginModal } = useAuth();
-  const { showToast, showAlert } = useModal();
+  const { showToast } = useModal();
 
   const [menuItems, setMenuItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -48,11 +48,7 @@ export const Dining = () => {
     }
 
     if (!date || !timeSlot) {
-      showAlert({
-        title: 'Date & Time Required',
-        message: 'Please select both a date and time slot for your table reservation.',
-        type: 'warning'
-      });
+      showToast('Please select a date and time slot for your table reservation.', 'error');
       return;
     }
 
@@ -86,11 +82,7 @@ export const Dining = () => {
       setBookingSuccess(data.booking);
       showToast('Table reserved successfully!', 'success');
     } catch (err) {
-      showAlert({
-        title: 'Reservation Error',
-        message: err.message || 'Could not complete table reservation.',
-        type: 'error'
-      });
+      showToast(err.message || 'Could not complete table reservation. Please try again.', 'error');
     } finally {
       setBookingLoading(false);
     }

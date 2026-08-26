@@ -8,7 +8,7 @@ export const Rooms = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, token, openLoginModal } = useAuth();
-  const { showToast, showAlert } = useModal();
+  const { showToast } = useModal();
 
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -82,22 +82,14 @@ export const Rooms = () => {
     }
 
     if (!checkIn || !checkOut) {
-      showAlert({
-        title: 'Dates Required',
-        message: 'Please choose both Check-in and Check-out dates for your reservation.',
-        type: 'warning'
-      });
+      showToast('Please select both check-in and check-out dates.', 'error');
       return;
     }
 
     const d1 = new Date(checkIn);
     const d2 = new Date(checkOut);
     if (d1 >= d2) {
-      showAlert({
-        title: 'Invalid Date Range',
-        message: 'Check-out date must be at least one day after Check-in date.',
-        type: 'warning'
-      });
+      showToast('Check-out date must be after check-in date.', 'error');
       return;
     }
 
@@ -117,11 +109,7 @@ export const Rooms = () => {
       const checkText = await checkRes.text();
       const checkData = checkText ? JSON.parse(checkText) : {};
       if (!checkData.available) {
-        showAlert({
-          title: 'Room Unavailable on Selected Dates',
-          message: checkData.message || 'This room is already reserved for the chosen date range. Please select alternative dates or another cottage.',
-          type: 'error'
-        });
+        showToast(checkData.message || 'This room is already reserved for the selected dates. Please choose different dates.', 'error');
         setBookingLoading(false);
         return;
       }
@@ -153,11 +141,7 @@ export const Rooms = () => {
       setBookingSuccess(bookData.booking);
       showToast('Booking successfully confirmed!', 'success');
     } catch (err) {
-      showAlert({
-        title: 'Booking Error',
-        message: err.message || 'Could not complete reservation. Please try again.',
-        type: 'error'
-      });
+      showToast(err.message || 'Could not complete reservation. Please try again.', 'error');
     } finally {
       setBookingLoading(false);
     }

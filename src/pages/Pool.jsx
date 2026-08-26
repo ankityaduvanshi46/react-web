@@ -5,7 +5,7 @@ import { useModal } from '../context/ModalContext';
 
 export const Pool = () => {
   const { user, token, openLoginModal } = useAuth();
-  const { showToast, showAlert } = useModal();
+  const { showToast } = useModal();
 
   const [date, setDate] = useState('');
   const [slot, setSlot] = useState('Morning Slot (7:00 AM - 11:00 AM)');
@@ -29,11 +29,7 @@ export const Pool = () => {
     }
 
     if (!date || !slot) {
-      showAlert({
-        title: 'Date & Slot Required',
-        message: 'Please choose a date and preferred swimming slot.',
-        type: 'warning'
-      });
+      showToast('Please choose a date and preferred swimming slot.', 'error');
       return;
     }
 
@@ -66,11 +62,7 @@ export const Pool = () => {
       setBookingSuccess(data.booking);
       showToast('Pool Pass confirmed successfully!', 'success');
     } catch (err) {
-      showAlert({
-        title: 'Booking Error',
-        message: err.message || 'Could not complete pool pass reservation.',
-        type: 'error'
-      });
+      showToast(err.message || 'Could not complete pool pass reservation. Please try again.', 'error');
     } finally {
       setBookingLoading(false);
     }

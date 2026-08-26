@@ -74,16 +74,16 @@ export const AuthModal = () => {
   const handleMockGoogleAuth = async () => {
     setLoading(true);
     try {
-      const mockEmail = prompt('Enter your Google Account email for fast sign-in:') || 'guest.traveler@gmail.com';
-      const mockName = mockEmail.split('@')[0].replace('.', ' ');
+      const emailToUse = email.trim() || 'guest.traveler@gmail.com';
+      const mockName = name.trim() || emailToUse.split('@')[0].replace('.', ' ');
       const user = await googleLogin({
-        email: mockEmail,
+        email: emailToUse,
         name: mockName.charAt(0).toUpperCase() + mockName.slice(1),
-        token: 'google-oauth-mock-token'
+        token: 'google-oauth-token'
       });
-      showToast(`Signed in with Google as ${user.name}`, 'success');
+      showToast(`Signed in as ${user.name || user.email}`, 'success');
     } catch (err) {
-      showToast(err.message || 'Google sign in failed', 'error');
+      showToast(err.message || 'Sign in failed', 'error');
     } finally {
       setLoading(false);
     }

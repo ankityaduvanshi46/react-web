@@ -29,22 +29,9 @@ MONGODB_URI = os.environ.get('MONGODB_URI')
 SUPER_ADMIN_EMAIL = 'ankityadavlko46@gmail.com'
 SUPER_ADMIN_PASSWORD = 'veer3320'
 
-db = None
-is_mongo_connected = False
+DATA_FILE = os.path.join(os.path.dirname(__file__), 'data', 'vashudhara_db.json')
 
-if MONGODB_URI and not MONGODB_URI.startswith('mongodb+srv://user:'):
-    try:
-        from pymongo import MongoClient
-        import certifi
-        client = MongoClient(MONGODB_URI, tlsCAFile=certifi.where(), serverSelectionTimeoutMS=5000)
-        client.admin.command('ping')
-        db = client.get_default_database() or client['vashudhara']
-        is_mongo_connected = True
-    except Exception:
-        db = None
-        is_mongo_connected = False
-
-memory_store = {
+default_store = {
     'users': [],
     'staff_requests': [],
     'rooms': [
@@ -116,6 +103,8 @@ memory_store = {
         }
     ],
     'bookings': [],
+    'table_bookings': [],
+    'pool_bookings': [],
     'media': [
         {
             'id': 'med-1',
@@ -172,9 +161,199 @@ memory_store = {
             'created_at': '2026-01-06T00:00:00Z'
         }
     ],
+    'menu_items': [
+        {
+            'id': 'menu-1',
+            'name': 'Paneer Tikka Angara',
+            'category': 'Veg Starters',
+            'type': 'veg',
+            'price': 320,
+            'description': 'Charcoal smoked cottage cheese marinated in aromatic Rajasthani spices, mint chutney & salad.',
+            'image': 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': True
+        },
+        {
+            'id': 'menu-2',
+            'name': 'Hara Bhara Kebab',
+            'category': 'Veg Starters',
+            'type': 'veg',
+            'price': 260,
+            'description': 'Crispy pan-fried spinach and green pea patties stuffed with spiced cottage cheese.',
+            'image': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': False
+        },
+        {
+            'id': 'menu-3',
+            'name': 'Crispy Corn Salt & Pepper',
+            'category': 'Veg Starters',
+            'type': 'veg',
+            'price': 240,
+            'description': 'Sweet corn kernels wok-tossed with scallions, green chilies, and Oriental seasoning.',
+            'image': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': False
+        },
+        {
+            'id': 'menu-4',
+            'name': 'Murgh Malai Tikka',
+            'category': 'Non-Veg Starters',
+            'type': 'non-veg',
+            'price': 420,
+            'description': 'Melt-in-mouth chicken chunks marinated in rich cream, cashew paste, mild spices and char-grilled.',
+            'image': 'https://images.unsplash.com/photo-1599481238640-4c1288750d7a?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': True
+        },
+        {
+            'id': 'menu-5',
+            'name': 'Narmada River Fish Fry',
+            'category': 'Non-Veg Starters',
+            'type': 'non-veg',
+            'price': 460,
+            'description': 'Fresh local river fish marinated with carom seeds, ginger-garlic paste and pan-crisped to perfection.',
+            'image': 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': True
+        },
+        {
+            'id': 'menu-6',
+            'name': 'Tandoori Chicken (Full/Half)',
+            'category': 'Non-Veg Starters',
+            'type': 'non-veg',
+            'price': 480,
+            'description': 'Classic clay-oven roasted chicken with spicy red chili marinade and mustard oil glaze.',
+            'image': 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': False
+        },
+        {
+            'id': 'menu-7',
+            'name': 'Paneer Butter Masala',
+            'category': 'Veg Main Course',
+            'type': 'veg',
+            'price': 360,
+            'description': 'Soft cottage cheese cubes simmered in velvety tomato makhani gravy enriched with fresh butter & cream.',
+            'image': 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': True
+        },
+        {
+            'id': 'menu-8',
+            'name': 'Dal Vashudhara Handi',
+            'category': 'Veg Main Course',
+            'type': 'veg',
+            'price': 290,
+            'description': 'Slow-cooked black lentils simmered overnight on charcoal hearth with butter and subtle aromatics.',
+            'image': 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': True
+        },
+        {
+            'id': 'menu-9',
+            'name': 'Kadhai Paneer',
+            'category': 'Veg Main Course',
+            'type': 'veg',
+            'price': 340,
+            'description': 'Cottage cheese and bell peppers cooked with freshly ground coriander and red chili spices.',
+            'image': 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': False
+        },
+        {
+            'id': 'menu-10',
+            'name': 'Butter Chicken Boneless',
+            'category': 'Non-Veg Main Course',
+            'type': 'non-veg',
+            'price': 460,
+            'description': 'Tender shredded tandoori chicken cooked in aromatic creamy tomato gravy with fenugreek leaves.',
+            'image': 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': True
+        },
+        {
+            'id': 'menu-11',
+            'name': 'Mutton Rogan Josh',
+            'category': 'Non-Veg Main Course',
+            'type': 'non-veg',
+            'price': 520,
+            'description': 'Kashmiri delicacy of tender mutton cuts braised with alkanet flower, Kashmiri chilies, and whole spices.',
+            'image': 'https://images.unsplash.com/photo-1545247181-516773cae7be?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': True
+        },
+        {
+            'id': 'menu-12',
+            'name': 'Chicken Dum Biryani',
+            'category': 'Biryani & Rice',
+            'type': 'non-veg',
+            'price': 420,
+            'description': 'Long-grain Basmati rice layered with spiced marinated chicken, saffron, fried onions, served with mint raita.',
+            'image': 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': True
+        },
+        {
+            'id': 'menu-13',
+            'name': 'Hyderabadi Veg Dum Biryani',
+            'category': 'Biryani & Rice',
+            'type': 'veg',
+            'price': 320,
+            'description': 'Assorted garden vegetables and paneer infused with whole spices and fragrant Basmati rice.',
+            'image': 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': False
+        },
+        {
+            'id': 'menu-14',
+            'name': 'Garlic Naan / Butter Roti Platter',
+            'category': 'Breads',
+            'type': 'veg',
+            'price': 180,
+            'description': 'Freshly baked tandoori breads basket including Garlic Naan, Laccha Paratha, and Butter Roti.',
+            'image': 'https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': False
+        },
+        {
+            'id': 'menu-15',
+            'name': 'Gulab Jamun with Rabri',
+            'category': 'Desserts',
+            'type': 'veg',
+            'price': 190,
+            'description': 'Warm khoya dumplings soaked in saffron cardamom syrup served on chilled Lucknowi rabri.',
+            'image': 'https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?auto=format&fit=crop&w=600&q=80',
+            'is_bestseller': True
+        }
+    ],
     'queries': [],
     'audit_logs': []
 }
+
+def load_disk_store():
+    try:
+        if os.path.exists(DATA_FILE):
+            with open(DATA_FILE, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                for key in default_store:
+                    if key not in data:
+                        data[key] = default_store[key]
+                return data
+    except Exception:
+        pass
+    return default_store.copy()
+
+memory_store = load_disk_store()
+
+def save_disk_store():
+    try:
+        os.makedirs(os.path.dirname(DATA_FILE), exist_ok=True)
+        with open(DATA_FILE, 'w', encoding='utf-8') as f:
+            json.dump(memory_store, f, indent=2)
+    except Exception:
+        pass
+
+db = None
+is_mongo_connected = False
+
+if MONGODB_URI and not MONGODB_URI.startswith('mongodb+srv://user:'):
+    try:
+        from pymongo import MongoClient
+        import certifi
+        client = MongoClient(MONGODB_URI, tlsCAFile=certifi.where(), tlsAllowInvalidCertificates=True, serverSelectionTimeoutMS=3000)
+        db = client['vashudhara']
+        client.admin.command('ping')
+        is_mongo_connected = True
+    except Exception:
+        db = None
+        is_mongo_connected = False
 
 def hash_password(plain_pwd):
     if bcrypt:
@@ -215,14 +394,18 @@ def seed_super_admin():
     }
 
     if is_mongo_connected:
-        existing = db.users.find_one({'email': SUPER_ADMIN_EMAIL})
-        if existing:
-            db.users.update_one({'email': SUPER_ADMIN_EMAIL}, {'$set': {'password_hash': hashed, 'role': 'superadmin', 'is_active': True}})
-        else:
-            db.users.insert_one(admin_user)
-    else:
-        memory_store['users'] = [u for u in memory_store['users'] if u['email'] != SUPER_ADMIN_EMAIL]
-        memory_store['users'].append(admin_user)
+        try:
+            existing = db.users.find_one({'email': SUPER_ADMIN_EMAIL})
+            if existing:
+                db.users.update_one({'email': SUPER_ADMIN_EMAIL}, {'$set': {'password_hash': hashed, 'role': 'superadmin', 'is_active': True}})
+            else:
+                db.users.insert_one(admin_user)
+        except Exception:
+            pass
+
+    memory_store['users'] = [u for u in memory_store['users'] if u['email'] != SUPER_ADMIN_EMAIL]
+    memory_store['users'].append(admin_user)
+    save_disk_store()
 
 seed_super_admin()
 
@@ -284,38 +467,73 @@ def token_required(allowed_roles=None):
 
 def get_rooms():
     if is_mongo_connected:
-        res = list(db.rooms.find({}, {'_id': 0}))
-        if not res:
-            for r in memory_store['rooms']:
-                db.rooms.insert_one(r.copy())
-            return memory_store['rooms']
-        return res
-    return memory_store['rooms']
+        try:
+            res = list(db.rooms.find({}, {'_id': 0}))
+            if res:
+                return res
+        except Exception:
+            pass
+    return memory_store.get('rooms', [])
 
 def get_media():
     if is_mongo_connected:
-        res = list(db.media.find({}, {'_id': 0}))
-        if not res:
-            for m in memory_store['media']:
-                db.media.insert_one(m.copy())
-            return memory_store['media']
-        return res
-    return memory_store['media']
+        try:
+            res = list(db.media.find({}, {'_id': 0}))
+            if res:
+                return res
+        except Exception:
+            pass
+    return memory_store.get('media', [])
+
+def get_menu():
+    if is_mongo_connected:
+        try:
+            res = list(db.menu_items.find({}, {'_id': 0}))
+            if res:
+                return res
+        except Exception:
+            pass
+    return memory_store.get('menu_items', [])
 
 def get_bookings():
     if is_mongo_connected:
-        return list(db.bookings.find({}, {'_id': 0}).sort('created_at', -1))
-    return sorted(memory_store['bookings'], key=lambda x: x.get('created_at', ''), reverse=True)
+        try:
+            return list(db.bookings.find({}, {'_id': 0}).sort('created_at', -1))
+        except Exception:
+            pass
+    return sorted(memory_store.get('bookings', []), key=lambda x: x.get('created_at', ''), reverse=True)
+
+def get_table_bookings():
+    if is_mongo_connected:
+        try:
+            return list(db.table_bookings.find({}, {'_id': 0}).sort('created_at', -1))
+        except Exception:
+            pass
+    return sorted(memory_store.get('table_bookings', []), key=lambda x: x.get('created_at', ''), reverse=True)
+
+def get_pool_bookings():
+    if is_mongo_connected:
+        try:
+            return list(db.pool_bookings.find({}, {'_id': 0}).sort('created_at', -1))
+        except Exception:
+            pass
+    return sorted(memory_store.get('pool_bookings', []), key=lambda x: x.get('created_at', ''), reverse=True)
 
 def get_queries():
     if is_mongo_connected:
-        return list(db.queries.find({}, {'_id': 0}).sort('created_at', -1))
-    return sorted(memory_store['queries'], key=lambda x: x.get('created_at', ''), reverse=True)
+        try:
+            return list(db.queries.find({}, {'_id': 0}).sort('created_at', -1))
+        except Exception:
+            pass
+    return sorted(memory_store.get('queries', []), key=lambda x: x.get('created_at', ''), reverse=True)
 
 def get_staff_requests():
     if is_mongo_connected:
-        return list(db.staff_requests.find({}, {'_id': 0}).sort('created_at', -1))
-    return sorted(memory_store['staff_requests'], key=lambda x: x.get('created_at', ''), reverse=True)
+        try:
+            return list(db.staff_requests.find({}, {'_id': 0}).sort('created_at', -1))
+        except Exception:
+            pass
+    return sorted(memory_store.get('staff_requests', []), key=lambda x: x.get('created_at', ''), reverse=True)
 
 def check_date_collision(room_id, check_in_str, check_out_str, exclude_booking_id=None):
     try:
@@ -341,7 +559,7 @@ def check_date_collision(room_id, check_in_str, check_out_str, exclude_booking_i
             continue
 
         if b_in < req_out and b_out > req_in:
-            return True, f"This room is already reserved from {b_in.strftime('%d %b %Y')} to {b_out.strftime('%d %b %Y')}. Please choose other dates or another cottage."
+            return True, f"This room is already reserved from {b_in.strftime('%d %b %Y')} to {b_out.strftime('%d %b %Y')}."
 
     return False, None
 
@@ -349,7 +567,7 @@ def check_date_collision(room_id, check_in_str, check_out_str, exclude_booking_i
 def health():
     return jsonify({
         'status': 'healthy',
-        'database': 'MongoDB Atlas' if is_mongo_connected else 'Memory Cache (Pending Atlas URI)',
+        'database': 'MongoDB Atlas' if is_mongo_connected else 'Persistent Storage Active',
         'timestamp': datetime.datetime.utcnow().isoformat()
     })
 
@@ -370,12 +588,8 @@ def register():
     if len(password) < 6:
         return jsonify({'error': 'Password must be at least 6 characters'}), 400
 
-    if is_mongo_connected:
-        if db.users.find_one({'email': email}):
-            return jsonify({'error': 'An account with this email already exists'}), 400
-    else:
-        if any(u['email'] == email for u in memory_store['users']):
-            return jsonify({'error': 'An account with this email already exists'}), 400
+    if any(u['email'] == email for u in memory_store['users']):
+        return jsonify({'error': 'An account with this email already exists'}), 400
 
     hashed = hash_password(password)
     user = {
@@ -391,9 +605,13 @@ def register():
     }
 
     if is_mongo_connected:
-        db.users.insert_one(user)
-    else:
-        memory_store['users'].append(user)
+        try:
+            db.users.insert_one(user)
+        except Exception:
+            pass
+
+    memory_store['users'].append(user)
+    save_disk_store()
 
     token = generate_jwt(user)
     return jsonify({
@@ -433,22 +651,12 @@ def login():
                 'user': user
             })
 
-    user = None
-    if is_mongo_connected:
-        user = db.users.find_one({'email': email})
-    else:
-        user = next((u for u in memory_store['users'] if u['email'] == email), None)
+    user = next((u for u in memory_store['users'] if u['email'] == email), None)
 
     if not user:
-        pending_staff = None
-        if is_mongo_connected:
-            pending_staff = db.staff_requests.find_one({'email': email, 'status': 'pending'})
-        else:
-            pending_staff = next((s for s in memory_store['staff_requests'] if s['email'] == email and s['status'] == 'pending'), None)
-
+        pending_staff = next((s for s in memory_store['staff_requests'] if s['email'] == email and s['status'] == 'pending'), None)
         if pending_staff:
             return jsonify({'error': 'Your staff application is currently pending Super Admin approval. Please wait for authorization.'}), 403
-
         return jsonify({'error': 'Invalid email or password'}), 401
 
     if not user.get('is_active', True):
@@ -479,11 +687,7 @@ def google_auth():
     if not email:
         return jsonify({'error': 'Google authentication failed'}), 400
 
-    user = None
-    if is_mongo_connected:
-        user = db.users.find_one({'email': email})
-    else:
-        user = next((u for u in memory_store['users'] if u['email'] == email), None)
+    user = next((u for u in memory_store['users'] if u['email'] == email), None)
 
     if not user:
         user = {
@@ -499,9 +703,12 @@ def google_auth():
             'auth_provider': 'google'
         }
         if is_mongo_connected:
-            db.users.insert_one(user)
-        else:
-            memory_store['users'].append(user)
+            try:
+                db.users.insert_one(user)
+            except Exception:
+                pass
+        memory_store['users'].append(user)
+        save_disk_store()
 
     jwt_token = generate_jwt(user)
     return jsonify({
@@ -525,16 +732,14 @@ def forgot_password():
     reset_token = str(uuid.uuid4())
     expiry = (datetime.datetime.utcnow() + datetime.timedelta(hours=1)).isoformat()
 
-    if is_mongo_connected:
-        db.users.update_one({'email': email}, {'$set': {'reset_token': reset_token, 'reset_expiry': expiry}})
-    else:
-        for u in memory_store['users']:
-            if u['email'] == email:
-                u['reset_token'] = reset_token
-                u['reset_expiry'] = expiry
+    for u in memory_store['users']:
+        if u['email'] == email:
+            u['reset_token'] = reset_token
+            u['reset_expiry'] = expiry
+    save_disk_store()
 
     return jsonify({
-        'message': 'If an account exists with this email, a password reset token has been generated.',
+        'message': 'Password reset token generated.',
         'dev_reset_token': reset_token
     })
 
@@ -551,23 +756,16 @@ def reset_password():
         return jsonify({'error': 'Password must be at least 6 characters'}), 400
 
     now_iso = datetime.datetime.utcnow().isoformat()
-    user = None
-    if is_mongo_connected:
-        user = db.users.find_one({'reset_token': token, 'reset_expiry': {'$gte': now_iso}})
-    else:
-        user = next((u for u in memory_store['users'] if u.get('reset_token') == token and u.get('reset_expiry', '') >= now_iso), None)
+    user = next((u for u in memory_store['users'] if u.get('reset_token') == token and u.get('reset_expiry', '') >= now_iso), None)
 
     if not user:
         return jsonify({'error': 'Invalid or expired password reset link'}), 400
 
     hashed = hash_password(new_password)
-
-    if is_mongo_connected:
-        db.users.update_one({'id': user['id']}, {'$set': {'password_hash': hashed, 'reset_token': None, 'reset_expiry': None}})
-    else:
-        user['password_hash'] = hashed
-        user['reset_token'] = None
-        user['reset_expiry'] = None
+    user['password_hash'] = hashed
+    user['reset_token'] = None
+    user['reset_expiry'] = None
+    save_disk_store()
 
     return jsonify({'message': 'Password has been reset successfully. You can now log in.'})
 
@@ -575,7 +773,6 @@ def reset_password():
 @token_required()
 def get_me():
     user_id = request.current_user.get('user_id')
-    user = None
     if user_id == 'admin-super-01':
         user = {
             'id': 'admin-super-01',
@@ -587,16 +784,12 @@ def get_me():
         }
         return jsonify({'user': user})
 
-    if is_mongo_connected:
-        user = db.users.find_one({'id': user_id}, {'_id': 0, 'password_hash': 0})
-    else:
-        user = next((u for u in memory_store['users'] if u['id'] == user_id), None)
-        if user:
-            user = {k: v for k, v in user.items() if k != 'password_hash'}
+    user = next((u for u in memory_store['users'] if u['id'] == user_id), None)
+    if user:
+        user = {k: v for k, v in user.items() if k != 'password_hash'}
+        return jsonify({'user': user})
 
-    if not user:
-        return jsonify({'error': 'User not found'}), 404
-    return jsonify({'user': user})
+    return jsonify({'error': 'User not found'}), 404
 
 @app.route('/api/rooms', methods=['GET'])
 def list_rooms():
@@ -633,10 +826,15 @@ def create_room():
         'images': data.get('images', ['https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80']),
         'is_available': data.get('is_available', True)
     }
+
     if is_mongo_connected:
-        db.rooms.insert_one(room)
-    else:
-        memory_store['rooms'].append(room)
+        try:
+            db.rooms.insert_one(room.copy())
+        except Exception:
+            pass
+
+    memory_store['rooms'].append(room)
+    save_disk_store()
     return jsonify({'message': 'Room created successfully', 'room': room})
 
 @app.route('/api/rooms/<room_id>', methods=['PUT'])
@@ -644,21 +842,32 @@ def create_room():
 def update_room(room_id):
     data = request.get_json(force=True, silent=True) or {}
     update_data = {k: v for k, v in data.items() if k not in ['id', '_id']}
+    if 'price' in update_data:
+        update_data['price'] = float(update_data['price'])
+
     if is_mongo_connected:
-        db.rooms.update_one({'id': room_id}, {'$set': update_data})
-    else:
-        for r in memory_store['rooms']:
-            if r['id'] == room_id:
-                r.update(update_data)
+        try:
+            db.rooms.update_one({'id': room_id}, {'$set': update_data})
+        except Exception:
+            pass
+
+    for r in memory_store['rooms']:
+        if r['id'] == room_id:
+            r.update(update_data)
+    save_disk_store()
     return jsonify({'message': 'Room updated successfully'})
 
 @app.route('/api/rooms/<room_id>', methods=['DELETE'])
 @token_required(allowed_roles=['superadmin'])
 def delete_room(room_id):
     if is_mongo_connected:
-        db.rooms.delete_one({'id': room_id})
-    else:
-        memory_store['rooms'] = [r for r in memory_store['rooms'] if r['id'] != room_id]
+        try:
+            db.rooms.delete_one({'id': room_id})
+        except Exception:
+            pass
+
+    memory_store['rooms'] = [r for r in memory_store['rooms'] if r['id'] != room_id]
+    save_disk_store()
     return jsonify({'message': 'Room deleted successfully'})
 
 @app.route('/api/bookings', methods=['POST'])
@@ -694,7 +903,8 @@ def create_booking():
     except Exception:
         nights = 1
 
-    total_price = float(room.get('price', 3500)) * nights
+    room_price = float(room.get('price', 0))
+    total_price = room_price * nights
 
     booking = {
         'id': f"BK-{uuid.uuid4().hex[:6].upper()}",
@@ -708,6 +918,7 @@ def create_booking():
         'check_out': check_out,
         'nights': nights,
         'guests': guests,
+        'price_per_night': room_price,
         'total_price': total_price,
         'payment_mode': payment_mode,
         'payment_status': 'Pending (Pay at Desk)' if payment_mode == 'pay_at_desk' else 'Completed',
@@ -716,9 +927,13 @@ def create_booking():
     }
 
     if is_mongo_connected:
-        db.bookings.insert_one(booking)
-    else:
-        memory_store['bookings'].append(booking)
+        try:
+            db.bookings.insert_one(booking.copy())
+        except Exception:
+            pass
+
+    memory_store['bookings'].append(booking)
+    save_disk_store()
 
     return jsonify({'message': 'Booking confirmed successfully!', 'booking': booking})
 
@@ -748,13 +963,177 @@ def update_booking_status(booking_id):
         update_data['payment_status'] = payment_status
 
     if is_mongo_connected:
-        db.bookings.update_one({'id': booking_id}, {'$set': update_data})
-    else:
-        for b in memory_store['bookings']:
-            if b['id'] == booking_id:
-                b.update(update_data)
+        try:
+            db.bookings.update_one({'id': booking_id}, {'$set': update_data})
+        except Exception:
+            pass
+
+    for b in memory_store['bookings']:
+        if b['id'] == booking_id:
+            b.update(update_data)
+    save_disk_store()
 
     return jsonify({'message': 'Booking status updated successfully'})
+
+@app.route('/api/restaurant/menu', methods=['GET'])
+def list_menu():
+    return jsonify({'menu': get_menu()})
+
+@app.route('/api/restaurant/book', methods=['POST'])
+@token_required(allowed_roles=['guest', 'staff', 'superadmin'])
+def create_table_booking():
+    user = request.current_user
+    data = request.get_json(force=True, silent=True) or {}
+    date = data.get('date')
+    time_slot = data.get('time_slot')
+    guests = int(data.get('guests', 2))
+    seating = data.get('seating', 'Garden Lawn')
+    meal_type = data.get('meal_type', 'Dinner')
+    special_requests = data.get('special_requests', '')
+    guest_name = data.get('guest_name') or user.get('name')
+    guest_phone = data.get('guest_phone') or user.get('phone')
+    guest_email = data.get('guest_email') or user.get('email')
+
+    if not date or not time_slot:
+        return jsonify({'error': 'Reservation date and time slot are required'}), 400
+
+    booking = {
+        'id': f"TB-{uuid.uuid4().hex[:6].upper()}",
+        'user_id': user.get('user_id'),
+        'guest_name': guest_name,
+        'guest_email': guest_email,
+        'guest_phone': guest_phone,
+        'date': date,
+        'time_slot': time_slot,
+        'guests': guests,
+        'seating': seating,
+        'meal_type': meal_type,
+        'special_requests': special_requests,
+        'status': 'Confirmed',
+        'created_at': datetime.datetime.utcnow().isoformat()
+    }
+
+    if is_mongo_connected:
+        try:
+            db.table_bookings.insert_one(booking.copy())
+        except Exception:
+            pass
+
+    memory_store['table_bookings'].append(booking)
+    save_disk_store()
+
+    return jsonify({'message': 'Table reserved successfully!', 'booking': booking})
+
+@app.route('/api/restaurant/bookings', methods=['GET'])
+@token_required(allowed_roles=['staff', 'superadmin'])
+def list_table_bookings():
+    return jsonify({'table_bookings': get_table_bookings()})
+
+@app.route('/api/restaurant/bookings/my', methods=['GET'])
+@token_required(allowed_roles=['guest', 'staff', 'superadmin'])
+def my_table_bookings():
+    user_id = request.current_user.get('user_id')
+    all_b = get_table_bookings()
+    user_b = [b for b in all_b if b.get('user_id') == user_id]
+    return jsonify({'table_bookings': user_b})
+
+@app.route('/api/restaurant/bookings/<booking_id>/status', methods=['PATCH'])
+@token_required(allowed_roles=['staff', 'superadmin'])
+def update_table_booking_status(booking_id):
+    data = request.get_json(force=True, silent=True) or {}
+    status = data.get('status', 'Confirmed')
+    if is_mongo_connected:
+        try:
+            db.table_bookings.update_one({'id': booking_id}, {'$set': {'status': status}})
+        except Exception:
+            pass
+
+    for b in memory_store['table_bookings']:
+        if b['id'] == booking_id:
+            b['status'] = status
+    save_disk_store()
+
+    return jsonify({'message': 'Table booking status updated'})
+
+@app.route('/api/pool/book', methods=['POST'])
+@token_required(allowed_roles=['guest', 'staff', 'superadmin'])
+def create_pool_booking():
+    user = request.current_user
+    data = request.get_json(force=True, silent=True) or {}
+    date = data.get('date')
+    slot = data.get('slot', 'Morning (7:00 AM - 11:00 AM)')
+    adults = int(data.get('adults', 1))
+    children = int(data.get('children', 0))
+    lockers_requested = bool(data.get('lockers_requested', True))
+    guest_name = data.get('guest_name') or user.get('name')
+    guest_phone = data.get('guest_phone') or user.get('phone')
+    guest_email = data.get('guest_email') or user.get('email')
+
+    if not date or not slot:
+        return jsonify({'error': 'Pass date and swimming slot are required'}), 400
+
+    pass_rate_adult = 400
+    pass_rate_child = 250
+    total_price = (adults * pass_rate_adult) + (children * pass_rate_child)
+
+    booking = {
+        'id': f"PL-{uuid.uuid4().hex[:6].upper()}",
+        'user_id': user.get('user_id'),
+        'guest_name': guest_name,
+        'guest_email': guest_email,
+        'guest_phone': guest_phone,
+        'date': date,
+        'slot': slot,
+        'adults': adults,
+        'children': children,
+        'lockers_requested': lockers_requested,
+        'total_price': total_price,
+        'payment_status': 'Pay at Pool Desk',
+        'status': 'Confirmed',
+        'created_at': datetime.datetime.utcnow().isoformat()
+    }
+
+    if is_mongo_connected:
+        try:
+            db.pool_bookings.insert_one(booking.copy())
+        except Exception:
+            pass
+
+    memory_store['pool_bookings'].append(booking)
+    save_disk_store()
+
+    return jsonify({'message': 'Pool Pass confirmed successfully!', 'booking': booking})
+
+@app.route('/api/pool/bookings', methods=['GET'])
+@token_required(allowed_roles=['staff', 'superadmin'])
+def list_pool_bookings():
+    return jsonify({'pool_bookings': get_pool_bookings()})
+
+@app.route('/api/pool/bookings/my', methods=['GET'])
+@token_required(allowed_roles=['guest', 'staff', 'superadmin'])
+def my_pool_bookings():
+    user_id = request.current_user.get('user_id')
+    all_b = get_pool_bookings()
+    user_b = [b for b in all_b if b.get('user_id') == user_id]
+    return jsonify({'pool_bookings': user_b})
+
+@app.route('/api/pool/bookings/<booking_id>/status', methods=['PATCH'])
+@token_required(allowed_roles=['staff', 'superadmin'])
+def update_pool_booking_status(booking_id):
+    data = request.get_json(force=True, silent=True) or {}
+    status = data.get('status', 'Confirmed')
+    if is_mongo_connected:
+        try:
+            db.pool_bookings.update_one({'id': booking_id}, {'$set': {'status': status}})
+        except Exception:
+            pass
+
+    for b in memory_store['pool_bookings']:
+        if b['id'] == booking_id:
+            b['status'] = status
+    save_disk_store()
+
+    return jsonify({'message': 'Pool booking status updated'})
 
 @app.route('/api/gallery', methods=['GET'])
 def list_gallery():
@@ -782,15 +1161,21 @@ def upload_media():
 
     if item['is_hero']:
         if is_mongo_connected:
-            db.media.update_many({}, {'$set': {'is_hero': False}})
-        else:
-            for m in memory_store['media']:
-                m['is_hero'] = False
+            try:
+                db.media.update_many({}, {'$set': {'is_hero': False}})
+            except Exception:
+                pass
+        for m in memory_store['media']:
+            m['is_hero'] = False
 
     if is_mongo_connected:
-        db.media.insert_one(item)
-    else:
-        memory_store['media'].append(item)
+        try:
+            db.media.insert_one(item.copy())
+        except Exception:
+            pass
+
+    memory_store['media'].append(item)
+    save_disk_store()
 
     return jsonify({'message': 'Media uploaded and persisted successfully', 'item': item})
 
@@ -798,9 +1183,13 @@ def upload_media():
 @token_required(allowed_roles=['superadmin'])
 def delete_media(media_id):
     if is_mongo_connected:
-        db.media.delete_one({'id': media_id})
-    else:
-        memory_store['media'] = [m for m in memory_store['media'] if m['id'] != media_id]
+        try:
+            db.media.delete_one({'id': media_id})
+        except Exception:
+            pass
+
+    memory_store['media'] = [m for m in memory_store['media'] if m['id'] != media_id]
+    save_disk_store()
     return jsonify({'message': 'Media removed successfully'})
 
 @app.route('/api/contact', methods=['POST'])
@@ -827,9 +1216,13 @@ def submit_contact():
     }
 
     if is_mongo_connected:
-        db.queries.insert_one(query)
-    else:
-        memory_store['queries'].append(query)
+        try:
+            db.queries.insert_one(query.copy())
+        except Exception:
+            pass
+
+    memory_store['queries'].append(query)
+    save_disk_store()
 
     return jsonify({'message': 'Thank you! Your message has been received. Our team will contact you shortly.', 'query': query})
 
@@ -844,11 +1237,16 @@ def update_query_status(query_id):
     data = request.get_json(force=True, silent=True) or {}
     status = data.get('status', 'read')
     if is_mongo_connected:
-        db.queries.update_one({'id': query_id}, {'$set': {'status': status}})
-    else:
-        for q in memory_store['queries']:
-            if q['id'] == query_id:
-                q['status'] = status
+        try:
+            db.queries.update_one({'id': query_id}, {'$set': {'status': status}})
+        except Exception:
+            pass
+
+    for q in memory_store['queries']:
+        if q['id'] == query_id:
+            q['status'] = status
+    save_disk_store()
+
     return jsonify({'message': 'Query status updated'})
 
 @app.route('/api/staff/apply', methods=['POST'])
@@ -864,12 +1262,8 @@ def apply_staff():
     if not name or not email or not phone or not password:
         return jsonify({'error': 'Name, email, phone number, and password are required'}), 400
 
-    if is_mongo_connected:
-        if db.users.find_one({'email': email}) or db.staff_requests.find_one({'email': email, 'status': 'pending'}):
-            return jsonify({'error': 'An account or pending application with this email already exists'}), 400
-    else:
-        if any(u['email'] == email for u in memory_store['users']) or any(s['email'] == email and s['status'] == 'pending' for s in memory_store['staff_requests']):
-            return jsonify({'error': 'An account or pending application with this email already exists'}), 400
+    if any(u['email'] == email for u in memory_store['users']) or any(s['email'] == email and s['status'] == 'pending' for s in memory_store['staff_requests']):
+        return jsonify({'error': 'An account or pending application with this email already exists'}), 400
 
     hashed = hash_password(password)
     req_doc = {
@@ -885,9 +1279,13 @@ def apply_staff():
     }
 
     if is_mongo_connected:
-        db.staff_requests.insert_one(req_doc)
-    else:
-        memory_store['staff_requests'].append(req_doc)
+        try:
+            db.staff_requests.insert_one(req_doc.copy())
+        except Exception:
+            pass
+
+    memory_store['staff_requests'].append(req_doc)
+    save_disk_store()
 
     return jsonify({'message': 'Staff application submitted successfully! Super Admin will review and approve your account.'})
 
@@ -906,19 +1304,17 @@ def staff_request_decision(req_id):
     if decision not in ['approved', 'rejected']:
         return jsonify({'error': 'Invalid decision'}), 400
 
-    req_doc = None
-    if is_mongo_connected:
-        req_doc = db.staff_requests.find_one({'id': req_id})
-    else:
-        req_doc = next((s for s in memory_store['staff_requests'] if s['id'] == req_id), None)
-
+    req_doc = next((s for s in memory_store['staff_requests'] if s['id'] == req_id), None)
     if not req_doc:
         return jsonify({'error': 'Request not found'}), 404
 
     if is_mongo_connected:
-        db.staff_requests.update_one({'id': req_id}, {'$set': {'status': decision}})
-    else:
-        req_doc['status'] = decision
+        try:
+            db.staff_requests.update_one({'id': req_id}, {'$set': {'status': decision}})
+        except Exception:
+            pass
+
+    req_doc['status'] = decision
 
     if decision == 'approved':
         role_to_set = assigned_role or req_doc.get('requested_role', 'Front Desk')
@@ -934,20 +1330,19 @@ def staff_request_decision(req_id):
             'created_at': datetime.datetime.utcnow().isoformat()
         }
         if is_mongo_connected:
-            db.users.insert_one(new_staff_user)
-        else:
-            memory_store['users'].append(new_staff_user)
+            try:
+                db.users.insert_one(new_staff_user.copy())
+            except Exception:
+                pass
+        memory_store['users'].append(new_staff_user)
 
+    save_disk_store()
     return jsonify({'message': f"Staff request has been {decision}."})
 
 @app.route('/api/staff/users', methods=['GET'])
 @token_required(allowed_roles=['superadmin'])
 def list_staff_users():
-    staff_list = []
-    if is_mongo_connected:
-        staff_list = list(db.users.find({'role': {'$in': ['staff', 'superadmin']}}, {'_id': 0, 'password_hash': 0}))
-    else:
-        staff_list = [{k: v for k, v in u.items() if k != 'password_hash'} for u in memory_store['users'] if u.get('role') in ['staff', 'superadmin']]
+    staff_list = [{k: v for k, v in u.items() if k != 'password_hash'} for u in memory_store['users'] if u.get('role') in ['staff', 'superadmin']]
     return jsonify({'staff_users': staff_list})
 
 @app.route('/api/staff/users/<user_id>/toggle-active', methods=['PATCH'])
@@ -955,12 +1350,18 @@ def list_staff_users():
 def toggle_user_active(user_id):
     data = request.get_json(force=True, silent=True) or {}
     is_active = data.get('is_active', True)
+
     if is_mongo_connected:
-        db.users.update_one({'id': user_id}, {'$set': {'is_active': is_active}})
-    else:
-        for u in memory_store['users']:
-            if u['id'] == user_id:
-                u['is_active'] = is_active
+        try:
+            db.users.update_one({'id': user_id}, {'$set': {'is_active': is_active}})
+        except Exception:
+            pass
+
+    for u in memory_store['users']:
+        if u['id'] == user_id:
+            u['is_active'] = is_active
+    save_disk_store()
+
     return jsonify({'message': 'User status updated'})
 
 @app.route('/', defaults={'path': ''})

@@ -1,0 +1,359 @@
+{
+  "users": [
+    {
+      "id": "admin-super-01",
+      "email": "ankityadavlko46@gmail.com",
+      "name": "Super Admin",
+      "phone": "7310166562",
+      "password_hash": "$2b$12$yod3VNbilXXYgnEeTtaVEuAfTZU/Jk6mP6YtgIz0v1xnDkWq6Xq7.",
+      "role": "superadmin",
+      "staff_role": "Manager",
+      "is_active": true,
+      "created_at": "2026-08-26T19:34:05.992308"
+    }
+  ],
+  "staff_requests": [],
+  "rooms": [
+    {
+      "id": "room-1",
+      "name": "Luxury Riverfront Cottage",
+      "type": "Cottage",
+      "price": 4500,
+      "capacity": 3,
+      "description": "Private freestanding cottage surrounded by lush gardens, private patio with direct Narmada breeze views and marble flooring.",
+      "amenities": [
+        "King Size Bed",
+        "Private Lawn View",
+        "Air Conditioning",
+        "High Speed Wi-Fi",
+        "Complimentary Breakfast",
+        "Mini Bar",
+        "24/7 Hot Water",
+        "Tea/Coffee Maker"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80"
+      ],
+      "is_available": true
+    },
+    {
+      "id": "room-2",
+      "name": "Royal Garden Villa Cottage",
+      "type": "Cottage",
+      "price": 6000,
+      "capacity": 4,
+      "description": "Spacious traditional stone and teak wood cottage with private verandah and bathtub overlooking the sprawling 30-acre lawns.",
+      "amenities": [
+        "2 Queen Beds",
+        "Jacuzzi / Bathtub",
+        "Garden Access",
+        "Smart TV",
+        "Tea/Coffee Maker",
+        "Room Service",
+        "Private Balcony",
+        "Safe Locker"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80"
+      ],
+      "is_available": true
+    },
+    {
+      "id": "room-3",
+      "name": "Premium Poolside Deluxe Room",
+      "type": "Deluxe Room",
+      "price": 3500,
+      "capacity": 2,
+      "description": "Contemporary luxury room with direct walkout access to our crystal-clear swimming pool and sun loungers.",
+      "amenities": [
+        "Poolside Balcony",
+        "King Bed",
+        "Rain Shower",
+        "Free Wi-Fi",
+        "24/7 Hot Water",
+        "Pool Towels",
+        "HD Smart TV",
+        "Work Desk"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1000&q=80"
+      ],
+      "is_available": true
+    },
+    {
+      "id": "room-4",
+      "name": "Executive Family Heritage Suite",
+      "type": "Suite",
+      "price": 5200,
+      "capacity": 5,
+      "description": "Two interconnected premium bedrooms with a central living area, ideal for family vacations exploring Bhedaghat.",
+      "amenities": [
+        "2 Master Bedrooms",
+        "Living Lounge",
+        "2 En-suite Bathrooms",
+        "Dining Table",
+        "Safe Deposit",
+        "Terrace View",
+        "Complimentary High Tea",
+        "Kids Play Area Access"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80"
+      ],
+      "is_available": true
+    },
+    {
+      "id": "room-5",
+      "name": "Honeymoon Narmada Villa",
+      "type": "Cottage",
+      "price": 6500,
+      "capacity": 2,
+      "description": "Romantic secluded villa with flower-draped verandah, open-sky bathtub, candle-light dinner setup and panoramic forest views.",
+      "amenities": [
+        "King Bed with Canopy",
+        "Private Candlelight Setup",
+        "Bathtub with Forest View",
+        "Welcome Fruit Basket",
+        "Complimentary Cake",
+        "Breakfast in Bed"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1000&q=80"
+      ],
+      "is_available": true
+    },
+    {
+      "id": "room-6",
+      "name": "Club Deluxe Garden View",
+      "type": "Deluxe Room",
+      "price": 3800,
+      "capacity": 2,
+      "description": "Elegantly appointed guest room overlooking the manicured wedding lawns and central fountains.",
+      "amenities": [
+        "Queen Bed",
+        "Lawn View French Windows",
+        "Air Conditioning",
+        "Free High Speed Wi-Fi",
+        "24-hour In-Room Dining",
+        "Electric Kettle"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=1000&q=80"
+      ],
+      "is_available": true
+    }
+  ],
+  "bookings": [],
+  "table_bookings": [],
+  "pool_bookings": [],
+  "media": [
+    {
+      "id": "med-1",
+      "type": "photo",
+      "title": "Grand Swimming Pool & Sun Loungers",
+      "category": "Pool",
+      "url": "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1200&q=80",
+      "is_hero": true,
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "med-2",
+      "type": "photo",
+      "title": "Lush Green 30-Acre Lawns for Grand Receptions",
+      "category": "Lawns",
+      "url": "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80",
+      "is_hero": false,
+      "created_at": "2026-01-02T00:00:00Z"
+    },
+    {
+      "id": "med-3",
+      "type": "photo",
+      "title": "Bhedaghat Marble Rocks & Dhuandhar Proximity",
+      "category": "Resort",
+      "url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+      "is_hero": false,
+      "created_at": "2026-01-03T00:00:00Z"
+    },
+    {
+      "id": "med-4",
+      "type": "photo",
+      "title": "Multi-Cuisine Indian & Continental Restaurant",
+      "category": "Resort",
+      "url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80",
+      "is_hero": false,
+      "created_at": "2026-01-04T00:00:00Z"
+    },
+    {
+      "id": "med-5",
+      "type": "photo",
+      "title": "Riverside Stone Cottages at Dusk",
+      "category": "Rooms",
+      "url": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80",
+      "is_hero": false,
+      "created_at": "2026-01-05T00:00:00Z"
+    },
+    {
+      "id": "med-6",
+      "type": "photo",
+      "title": "Grand Wedding Stage & Floral Decor",
+      "category": "Events",
+      "url": "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&w=1200&q=80",
+      "is_hero": false,
+      "created_at": "2026-01-06T00:00:00Z"
+    }
+  ],
+  "menu_items": [
+    {
+      "id": "menu-1",
+      "name": "Paneer Tikka Angara",
+      "category": "Veg Starters",
+      "type": "veg",
+      "price": 320,
+      "description": "Charcoal smoked cottage cheese marinated in aromatic Rajasthani spices, mint chutney & salad.",
+      "image": "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": true
+    },
+    {
+      "id": "menu-2",
+      "name": "Hara Bhara Kebab",
+      "category": "Veg Starters",
+      "type": "veg",
+      "price": 260,
+      "description": "Crispy pan-fried spinach and green pea patties stuffed with spiced cottage cheese.",
+      "image": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": false
+    },
+    {
+      "id": "menu-3",
+      "name": "Crispy Corn Salt & Pepper",
+      "category": "Veg Starters",
+      "type": "veg",
+      "price": 240,
+      "description": "Sweet corn kernels wok-tossed with scallions, green chilies, and Oriental seasoning.",
+      "image": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": false
+    },
+    {
+      "id": "menu-4",
+      "name": "Murgh Malai Tikka",
+      "category": "Non-Veg Starters",
+      "type": "non-veg",
+      "price": 420,
+      "description": "Melt-in-mouth chicken chunks marinated in rich cream, cashew paste, mild spices and char-grilled.",
+      "image": "https://images.unsplash.com/photo-1599481238640-4c1288750d7a?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": true
+    },
+    {
+      "id": "menu-5",
+      "name": "Narmada River Fish Fry",
+      "category": "Non-Veg Starters",
+      "type": "non-veg",
+      "price": 460,
+      "description": "Fresh local river fish marinated with carom seeds, ginger-garlic paste and pan-crisped to perfection.",
+      "image": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": true
+    },
+    {
+      "id": "menu-6",
+      "name": "Tandoori Chicken (Full/Half)",
+      "category": "Non-Veg Starters",
+      "type": "non-veg",
+      "price": 480,
+      "description": "Classic clay-oven roasted chicken with spicy red chili marinade and mustard oil glaze.",
+      "image": "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": false
+    },
+    {
+      "id": "menu-7",
+      "name": "Paneer Butter Masala",
+      "category": "Veg Main Course",
+      "type": "veg",
+      "price": 360,
+      "description": "Soft cottage cheese cubes simmered in velvety tomato makhani gravy enriched with fresh butter & cream.",
+      "image": "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": true
+    },
+    {
+      "id": "menu-8",
+      "name": "Dal Vashudhara Handi",
+      "category": "Veg Main Course",
+      "type": "veg",
+      "price": 290,
+      "description": "Slow-cooked black lentils simmered overnight on charcoal hearth with butter and subtle aromatics.",
+      "image": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": true
+    },
+    {
+      "id": "menu-9",
+      "name": "Kadhai Paneer",
+      "category": "Veg Main Course",
+      "type": "veg",
+      "price": 340,
+      "description": "Cottage cheese and bell peppers cooked with freshly ground coriander and red chili spices.",
+      "image": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": false
+    },
+    {
+      "id": "menu-10",
+      "name": "Butter Chicken Boneless",
+      "category": "Non-Veg Main Course",
+      "type": "non-veg",
+      "price": 460,
+      "description": "Tender shredded tandoori chicken cooked in aromatic creamy tomato gravy with fenugreek leaves.",
+      "image": "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": true
+    },
+    {
+      "id": "menu-11",
+      "name": "Mutton Rogan Josh",
+      "category": "Non-Veg Main Course",
+      "type": "non-veg",
+      "price": 520,
+      "description": "Kashmiri delicacy of tender mutton cuts braised with alkanet flower, Kashmiri chilies, and whole spices.",
+      "image": "https://images.unsplash.com/photo-1545247181-516773cae7be?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": true
+    },
+    {
+      "id": "menu-12",
+      "name": "Chicken Dum Biryani",
+      "category": "Biryani & Rice",
+      "type": "non-veg",
+      "price": 420,
+      "description": "Long-grain Basmati rice layered with spiced marinated chicken, saffron, fried onions, served with mint raita.",
+      "image": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": true
+    },
+    {
+      "id": "menu-13",
+      "name": "Hyderabadi Veg Dum Biryani",
+      "category": "Biryani & Rice",
+      "type": "veg",
+      "price": 320,
+      "description": "Assorted garden vegetables and paneer infused with whole spices and fragrant Basmati rice.",
+      "image": "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": false
+    },
+    {
+      "id": "menu-14",
+      "name": "Garlic Naan / Butter Roti Platter",
+      "category": "Breads",
+      "type": "veg",
+      "price": 180,
+      "description": "Freshly baked tandoori breads basket including Garlic Naan, Laccha Paratha, and Butter Roti.",
+      "image": "https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": false
+    },
+    {
+      "id": "menu-15",
+      "name": "Gulab Jamun with Rabri",
+      "category": "Desserts",
+      "type": "veg",
+      "price": 190,
+      "description": "Warm khoya dumplings soaked in saffron cardamom syrup served on chilled Lucknowi rabri.",
+      "image": "https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?auto=format&fit=crop&w=600&q=80",
+      "is_bestseller": true
+    }
+  ],
+  "queries": [],
+  "audit_logs": []
+}

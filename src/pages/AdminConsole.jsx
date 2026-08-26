@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Sparkles, Bed, Image, Users, CalendarCheck, MessageSquare, Plus, Trash2, Edit3, Check, X, ShieldAlert, RefreshCw, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Sparkles, Bed, Image, Users, CalendarCheck, MessageSquare, Plus, Trash2, Edit3, Check, X, ShieldAlert, RefreshCw, CheckCircle2, ShieldCheck, Utensils, Waves, Clock, MapPin, Phone, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useModal } from '../context/ModalContext';
 
@@ -13,6 +13,8 @@ export const AdminConsole = () => {
   const [staffRequests, setStaffRequests] = useState([]);
   const [staffUsers, setStaffUsers] = useState([]);
   const [bookings, setBookings] = useState([]);
+  const [tableBookings, setTableBookings] = useState([]);
+  const [poolBookings, setPoolBookings] = useState([]);
   const [queries, setQueries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -26,6 +28,7 @@ export const AdminConsole = () => {
   const [roomDesc, setRoomDesc] = useState('');
   const [roomAmenities, setRoomAmenities] = useState('King Size Bed, Private Lawn View, Air Conditioning, Free Wi-Fi');
   const [roomImageUrl, setRoomImageUrl] = useState('');
+  const [roomImagePreview, setRoomImagePreview] = useState(null);
 
   const [mediaTitle, setMediaTitle] = useState('');
   const [mediaCategory, setMediaCategory] = useState('Resort');
@@ -33,19 +36,20 @@ export const AdminConsole = () => {
   const [mediaUrl, setMediaUrl] = useState('');
   const [mediaIsHero, setMediaIsHero] = useState(false);
   const [mediaFilePreview, setMediaFilePreview] = useState(null);
-  const [roomImagePreview, setRoomImagePreview] = useState(null);
 
   const fetchAdminData = useCallback(async (isSilent = false) => {
     if (!token) return;
     if (!isSilent) setSyncing(true);
 
     try {
-      const [rRes, mRes, reqRes, uRes, bRes, qRes] = await Promise.all([
+      const [rRes, mRes, reqRes, uRes, bRes, tbRes, pbRes, qRes] = await Promise.all([
         fetch('/api/rooms'),
         fetch('/api/gallery'),
         fetch('/api/staff/requests', { headers: { Authorization: `Bearer ${token}` } }),
         fetch('/api/staff/users', { headers: { Authorization: `Bearer ${token}` } }),
         fetch('/api/bookings', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/restaurant/bookings', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/pool/bookings', { headers: { Authorization: `Bearer ${token}` } }),
         fetch('/api/contact', { headers: { Authorization: `Bearer ${token}` } })
       ]);
 
@@ -54,6 +58,8 @@ export const AdminConsole = () => {
       if (reqRes.ok) setStaffRequests((await reqRes.json()).requests || []);
       if (uRes.ok) setStaffUsers((await uRes.json()).staff_users || []);
       if (bRes.ok) setBookings((await bRes.json()).bookings || []);
+      if (tbRes.ok) setTableBookings((await tbRes.json()).table_bookings || []);
+      if (pbRes.ok) setPoolBookings((await pbRes.json()).pool_bookings || []);
       if (qRes.ok) setQueries((await qRes.json()).queries || []);
     } catch (err) {
       if (!isSilent) showToast('Failed to sync admin data', 'error');
@@ -106,6 +112,7 @@ export const AdminConsole = () => {
       setRoomDesc(room.description || '');
       setRoomAmenities(room.amenities ? room.amenities.join(', ') : '');
       setRoomImageUrl(room.images?.[0] || '');
+      setRoomImagePreview(null);
     } else {
       setEditingRoomId(null);
       setRoomName('');
@@ -115,6 +122,7 @@ export const AdminConsole = () => {
       setRoomDesc('');
       setRoomAmenities('King Size Bed, Private Lawn View, Air Conditioning, Free Wi-Fi');
       setRoomImageUrl('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80');
+      setRoomImagePreview(null);
     }
     setIsRoomModalOpen(true);
   };
@@ -275,6 +283,44 @@ export const AdminConsole = () => {
     }
   };
 
+  const handleTableStatus = async (bookingId, status) => {
+    try {
+      const res = await fetch(`/api/restaurant/bookings/${bookingId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ status })
+      });
+      if (res.ok) {
+        showToast(`Table reservation marked as ${status}`, 'success');
+        fetchAdminData(true);
+      }
+    } catch (err) {
+      showToast('Failed to update table status', 'error');
+    }
+  };
+
+  const handlePoolStatus = async (bookingId, status) => {
+    try {
+      const res = await fetch(`/api/pool/bookings/${bookingId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ status })
+      });
+      if (res.ok) {
+        showToast(`Pool pass marked as ${status}`, 'success');
+        fetchAdminData(true);
+      }
+    } catch (err) {
+      showToast('Failed to update pool pass status', 'error');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-resort-50 pt-28 pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -324,13 +370,46 @@ export const AdminConsole = () => {
 
             <button
               type="button"
+              onClick={() => setActiveTab('bookings')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
+                activeTab === 'bookings' ? 'bg-stone-900 text-white shadow-md' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+              }`}
+            >
+              <CalendarCheck className="w-4 h-4" />
+              <span>Room Bookings ({bookings.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('tables')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
+                activeTab === 'tables' ? 'bg-stone-900 text-white shadow-md' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+              }`}
+            >
+              <Utensils className="w-4 h-4 text-amber-500" />
+              <span>Restaurant Tables ({tableBookings.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('pool')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
+                activeTab === 'pool' ? 'bg-stone-900 text-white shadow-md' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+              }`}
+            >
+              <Waves className="w-4 h-4 text-sky-500" />
+              <span>Pool Passes ({poolBookings.length})</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setActiveTab('media')}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
                 activeTab === 'media' ? 'bg-stone-900 text-white shadow-md' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
               }`}
             >
               <Image className="w-4 h-4" />
-              <span>Media & Hero Banner ({media.length})</span>
+              <span>Gallery Media ({media.length})</span>
             </button>
 
             <button
@@ -341,18 +420,18 @@ export const AdminConsole = () => {
               }`}
             >
               <Users className="w-4 h-4" />
-              <span>Staff Approvals ({staffRequests.filter((r) => r.status === 'pending').length} Pending)</span>
+              <span>Staff Approvals ({staffRequests.filter((r) => r.status === 'pending').length})</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveTab('bookings')}
+              onClick={() => setActiveTab('queries')}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
-                activeTab === 'bookings' ? 'bg-stone-900 text-white shadow-md' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                activeTab === 'queries' ? 'bg-stone-900 text-white shadow-md' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
               }`}
             >
-              <CalendarCheck className="w-4 h-4" />
-              <span>All Bookings ({bookings.length})</span>
+              <MessageSquare className="w-4 h-4" />
+              <span>Inquiries ({queries.length})</span>
             </button>
           </div>
         </div>
@@ -365,52 +444,260 @@ export const AdminConsole = () => {
               </h3>
               <button
                 type="button"
-                onClick={() => handleOpenRoomModal(null)}
-                className="py-2.5 px-5 bg-resort-600 hover:bg-resort-700 text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center gap-2"
+                onClick={() => handleOpenRoomModal()}
+                className="py-2.5 px-5 rounded-xl bg-resort-600 hover:bg-resort-700 text-white text-xs font-bold transition-all flex items-center gap-2 shadow-md"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add New Room</span>
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {rooms.map((r) => (
-                <div key={r.id} className="p-5 rounded-2xl border border-stone-200 bg-stone-50 flex gap-4">
-                  <div className="w-24 h-24 rounded-xl overflow-hidden bg-stone-200 shrink-0">
-                    <img src={r.images?.[0]} alt={r.name} className="w-full h-full object-cover" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {rooms.map((room) => (
+                <div key={room.id} className="p-5 rounded-2xl border border-stone-200 bg-stone-50 flex flex-col justify-between">
+                  <div>
+                    <div className="h-44 rounded-xl overflow-hidden mb-4 bg-stone-200">
+                      <img src={room.images?.[0]} alt={room.name} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-stone-200 text-stone-800 rounded-full">
+                        {room.type}
+                      </span>
+                      <span className="font-bold text-resort-700 text-sm">₹{room.price}/night</span>
+                    </div>
+                    <h4 className="font-bold text-stone-900 text-base mb-1">{room.name}</h4>
+                    <p className="text-stone-500 text-xs line-clamp-2 mb-3">{room.description}</p>
                   </div>
-                  <div className="flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-resort-600">{r.type}</span>
-                        <span className="font-serif font-bold text-stone-900 text-sm">₹{r.price}/night</span>
-                      </div>
-                      <h4 className="font-bold text-stone-900 text-base">{r.name}</h4>
-                      <p className="text-xs text-stone-500 line-clamp-1">{r.description}</p>
-                    </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-2">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenRoomModal(r)}
-                        className="p-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-semibold flex items-center gap-1"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteRoom(r.id, r.name)}
-                        className="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-1"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Delete</span>
-                      </button>
-                    </div>
+                  <div className="flex items-center gap-2 pt-3 border-t border-stone-200">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenRoomModal(room)}
+                      className="flex-1 py-2 rounded-xl bg-white border border-stone-200 hover:bg-stone-100 text-xs font-semibold flex items-center justify-center gap-1.5"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteRoom(room.id, room.name)}
+                      className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete</span>
+                    </button>
                   </div>
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {activeTab === 'bookings' && (
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-xl">
+            <h3 className="text-xl font-serif font-bold text-stone-900 mb-6">
+              Guest Room Reservations ({bookings.length})
+            </h3>
+            {bookings.length === 0 ? (
+              <div className="text-center py-10 text-stone-400 text-sm">No room reservations found.</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-stone-100 text-stone-700 uppercase font-bold">
+                    <tr>
+                      <th className="p-3">Booking ID</th>
+                      <th className="p-3">Guest</th>
+                      <th className="p-3">Cottage</th>
+                      <th className="p-3">Dates</th>
+                      <th className="p-3">Amount</th>
+                      <th className="p-3">Payment</th>
+                      <th className="p-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {bookings.map((b) => (
+                      <tr key={b.id} className="hover:bg-stone-50">
+                        <td className="p-3 font-mono font-bold text-stone-900">{b.id}</td>
+                        <td className="p-3">
+                          <div className="font-semibold text-stone-900">{b.guest_name}</div>
+                          <div className="text-stone-500 text-[11px]">{b.guest_phone || b.guest_email}</div>
+                        </td>
+                        <td className="p-3 font-medium text-stone-800">{b.room_name}</td>
+                        <td className="p-3 text-stone-600">{b.check_in} to {b.check_out} ({b.nights}n)</td>
+                        <td className="p-3 font-bold text-resort-700">₹{b.total_price}</td>
+                        <td className="p-3">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                            {b.payment_mode}
+                          </span>
+                        </td>
+                        <td className="p-3">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                            {b.booking_status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'tables' && (
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-xl">
+            <h3 className="text-xl font-serif font-bold text-stone-900 mb-6 flex items-center gap-2">
+              <Utensils className="w-5 h-5 text-amber-600" />
+              Restaurant Table Reservations ({tableBookings.length})
+            </h3>
+            {tableBookings.length === 0 ? (
+              <div className="text-center py-10 text-stone-400 text-sm">No restaurant table reservations yet.</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-stone-100 text-stone-700 uppercase font-bold">
+                    <tr>
+                      <th className="p-3">Table ID</th>
+                      <th className="p-3">Guest Details</th>
+                      <th className="p-3">Date & Slot</th>
+                      <th className="p-3">Guests</th>
+                      <th className="p-3">Seating</th>
+                      <th className="p-3">Status</th>
+                      <th className="p-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {tableBookings.map((t) => (
+                      <tr key={t.id} className="hover:bg-stone-50">
+                        <td className="p-3 font-mono font-bold text-stone-900">{t.id}</td>
+                        <td className="p-3">
+                          <div className="font-semibold text-stone-900">{t.guest_name}</div>
+                          <div className="text-stone-500 text-[11px]">{t.guest_phone || t.guest_email}</div>
+                          {t.special_requests && (
+                            <div className="text-amber-800 text-[10px] italic mt-0.5">"{t.special_requests}"</div>
+                          )}
+                        </td>
+                        <td className="p-3">
+                          <div className="font-bold text-stone-800">{t.date}</div>
+                          <div className="text-stone-500 text-[11px]">{t.time_slot}</div>
+                        </td>
+                        <td className="p-3 font-medium text-stone-800">{t.guests} Pers. ({t.meal_type})</td>
+                        <td className="p-3">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">
+                            {t.seating}
+                          </span>
+                        </td>
+                        <td className="p-3">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                              t.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                            }`}
+                          >
+                            {t.status}
+                          </span>
+                        </td>
+                        <td className="p-3 text-right space-x-1">
+                          {t.status !== 'Completed' && (
+                            <button
+                              type="button"
+                              onClick={() => handleTableStatus(t.id, 'Completed')}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-bold"
+                            >
+                              Complete
+                            </button>
+                          )}
+                          {t.status !== 'Cancelled' && (
+                            <button
+                              type="button"
+                              onClick={() => handleTableStatus(t.id, 'Cancelled')}
+                              className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-[11px] font-bold"
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'pool' && (
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-xl">
+            <h3 className="text-xl font-serif font-bold text-stone-900 mb-6 flex items-center gap-2">
+              <Waves className="w-5 h-5 text-sky-600" />
+              Swimming Pool Day Passes ({poolBookings.length})
+            </h3>
+            {poolBookings.length === 0 ? (
+              <div className="text-center py-10 text-stone-400 text-sm">No pool day pass reservations yet.</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-stone-100 text-stone-700 uppercase font-bold">
+                    <tr>
+                      <th className="p-3">Pass ID</th>
+                      <th className="p-3">Visitor Name</th>
+                      <th className="p-3">Date & Slot</th>
+                      <th className="p-3">Count</th>
+                      <th className="p-3">Payable Amount</th>
+                      <th className="p-3">Status</th>
+                      <th className="p-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {poolBookings.map((p) => (
+                      <tr key={p.id} className="hover:bg-stone-50">
+                        <td className="p-3 font-mono font-bold text-stone-900">{p.id}</td>
+                        <td className="p-3">
+                          <div className="font-semibold text-stone-900">{p.guest_name}</div>
+                          <div className="text-stone-500 text-[11px]">{p.guest_phone || p.guest_email}</div>
+                        </td>
+                        <td className="p-3">
+                          <div className="font-bold text-stone-800">{p.date}</div>
+                          <div className="text-sky-700 text-[11px] font-semibold">{p.slot}</div>
+                        </td>
+                        <td className="p-3 text-stone-700">
+                          {p.adults} Adults {p.children > 0 && `+ ${p.children} Kids`}
+                        </td>
+                        <td className="p-3 font-bold text-sky-900">₹{p.total_price}</td>
+                        <td className="p-3">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                              p.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-800'
+                            }`}
+                          >
+                            {p.status}
+                          </span>
+                        </td>
+                        <td className="p-3 text-right space-x-1">
+                          {p.status !== 'Checked-In' && (
+                            <button
+                              type="button"
+                              onClick={() => handlePoolStatus(p.id, 'Checked-In')}
+                              className="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 text-[11px] font-bold"
+                            >
+                              Check-In
+                            </button>
+                          )}
+                          {p.status !== 'Cancelled' && (
+                            <button
+                              type="button"
+                              onClick={() => handlePoolStatus(p.id, 'Cancelled')}
+                              className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-[11px] font-bold"
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 
@@ -572,8 +859,8 @@ export const AdminConsole = () => {
                             {req.status}
                           </span>
                         </div>
-                        <p className="text-xs text-stone-600">
-                          Email: <strong>{req.email}</strong> · Phone: <strong>{req.phone}</strong> · Applied: {new Date(req.created_at).toLocaleDateString()}
+                        <p className="text-xs text-stone-500">
+                          {req.email} · {req.phone}
                         </p>
                       </div>
 
@@ -582,14 +869,15 @@ export const AdminConsole = () => {
                           <button
                             type="button"
                             onClick={() => handleStaffDecision(req.id, 'approved', req.requested_role)}
-                            className="py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all"
+                            className="py-1.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1.5"
                           >
-                            Approve Account
+                            <Check className="w-3.5 h-3.5" />
+                            <span>Approve Staff</span>
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleStaffDecision(req.id, 'rejected')}
-                            className="py-2 px-4 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-xl text-xs font-bold transition-all"
+                            onClick={() => handleStaffDecision(req.id, 'rejected', req.requested_role)}
+                            className="py-1.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition-all"
                           >
                             Reject
                           </button>
@@ -603,90 +891,61 @@ export const AdminConsole = () => {
 
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-xl">
               <h3 className="text-xl font-serif font-bold text-stone-900 mb-6">
-                Active Staff Accounts
+                Active Staff Directory ({staffUsers.length})
               </h3>
-              <div className="overflow-x-auto custom-scrollbar">
-                <table className="w-full text-left text-xs text-stone-700">
-                  <thead className="bg-stone-50 uppercase tracking-wider font-bold text-stone-600 border-b">
-                    <tr>
-                      <th className="py-3 px-4">Name</th>
-                      <th className="py-3 px-4">Email</th>
-                      <th className="py-3 px-4">Role</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {staffUsers.map((u) => (
-                      <tr key={u.id}>
-                        <td className="py-3 px-4 font-bold text-stone-900">{u.name}</td>
-                        <td className="py-3 px-4">{u.email}</td>
-                        <td className="py-3 px-4 uppercase font-semibold">{u.staff_role || u.role}</td>
-                        <td className="py-3 px-4">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${u.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
-                            {u.is_active ? 'Active' : 'Deactivated'}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4">
-                          {u.role !== 'superadmin' && (
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStaffActive(u.id, u.is_active)}
-                              className="text-xs text-resort-700 font-bold underline"
-                            >
-                              {u.is_active ? 'Deactivate' : 'Activate'}
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {staffUsers.map((st) => (
+                  <div key={st.id} className="p-4 rounded-2xl border border-stone-200 bg-stone-50 flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-stone-900 text-sm">{st.name}</h4>
+                      <p className="text-xs text-stone-500">{st.email}</p>
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-resort-100 text-resort-800">
+                        {st.staff_role || st.role}
+                      </span>
+                    </div>
+                    {st.role !== 'superadmin' && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStaffActive(st.id, st.is_active)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                          st.is_active ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                        }`}
+                      >
+                        {st.is_active ? 'Deactivate' : 'Activate'}
+                      </button>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         )}
 
-        {activeTab === 'bookings' && (
+        {activeTab === 'queries' && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-xl">
             <h3 className="text-xl font-serif font-bold text-stone-900 mb-6">
-              Master Booking Database ({bookings.length})
+              Contact Queries & Inquiries ({queries.length})
             </h3>
-            <div className="overflow-x-auto custom-scrollbar">
-              <table className="w-full text-left text-xs text-stone-700">
-                <thead className="bg-stone-50 uppercase tracking-wider font-bold text-stone-600 border-b">
-                  <tr>
-                    <th className="py-3.5 px-4">ID</th>
-                    <th className="py-3.5 px-4">Guest</th>
-                    <th className="py-3.5 px-4">Room</th>
-                    <th className="py-3.5 px-4">Dates</th>
-                    <th className="py-3.5 px-4">Amount</th>
-                    <th className="py-3.5 px-4">Payment</th>
-                    <th className="py-3.5 px-4">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {bookings.map((b) => (
-                    <tr key={b.id}>
-                      <td className="py-3.5 px-4 font-mono font-bold">{b.id}</td>
-                      <td className="py-3.5 px-4">
-                        <p className="font-bold text-stone-900">{b.guest_name}</p>
-                        <p className="text-stone-500">{b.guest_phone || b.guest_email}</p>
-                      </td>
-                      <td className="py-3.5 px-4 font-semibold">{b.room_name}</td>
-                      <td className="py-3.5 px-4">{b.check_in} → {b.check_out} ({b.nights}n)</td>
-                      <td className="py-3.5 px-4 font-bold text-resort-700">₹{b.total_price}</td>
-                      <td className="py-3.5 px-4">{b.payment_status}</td>
-                      <td className="py-3.5 px-4">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">
-                          {b.booking_status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {queries.length === 0 ? (
+              <div className="text-center py-8 text-stone-400 text-sm">No messages received yet.</div>
+            ) : (
+              <div className="space-y-4">
+                {queries.map((q) => (
+                  <div key={q.id} className="p-5 rounded-2xl border border-stone-200 bg-stone-50">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                      <div>
+                        <h4 className="font-bold text-stone-900 text-sm">{q.name} · <span className="text-stone-500 font-normal">{q.phone} | {q.email}</span></h4>
+                        <span className="inline-block text-[11px] font-bold text-resort-700 uppercase">{q.subject}</span>
+                      </div>
+                      <span className="text-[11px] text-stone-400">{q.created_at?.split('T')[0]}</span>
+                    </div>
+                    <p className="text-stone-700 text-xs leading-relaxed bg-white p-3 rounded-xl border border-stone-200">
+                      {q.message}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

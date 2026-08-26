@@ -46,13 +46,19 @@ export const Footer = () => {
                 <Link to="/rooms" className="text-stone-400 hover:text-resort-300 transition-colors">Cottages & Room Booking</Link>
               </li>
               <li>
+                <Link to="/dining" className="text-stone-400 hover:text-resort-300 transition-colors">Restaurant & Food Menu</Link>
+              </li>
+              <li>
+                <Link to="/pool" className="text-stone-400 hover:text-resort-300 transition-colors">Swimming Pool & Day Pass</Link>
+              </li>
+              <li>
                 <Link to="/gallery" className="text-stone-400 hover:text-resort-300 transition-colors">Photo & Video Gallery</Link>
               </li>
               <li>
                 <Link to="/contact" className="text-stone-400 hover:text-resort-300 transition-colors">Contact & Directions</Link>
               </li>
               <li>
-                <Link to="/my-bookings" className="text-stone-400 hover:text-resort-300 transition-colors">My Reservations</Link>
+                <Link to="/my-bookings" className="text-stone-400 hover:text-resort-300 transition-colors">My Reservations & Passes</Link>
               </li>
             </ul>
           </div>

@@ -12,6 +12,8 @@ import { StaffRegisterModal } from './components/StaffRegisterModal';
 import { Home } from './pages/Home';
 import { About } from './pages/About';
 import { Rooms } from './pages/Rooms';
+import { Dining } from './pages/Dining';
+import { Pool } from './pages/Pool';
 import { Gallery } from './pages/Gallery';
 import { Contact } from './pages/Contact';
 import { MyBookings } from './pages/MyBookings';
@@ -40,6 +42,9 @@ export function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/rooms" element={<Rooms />} />
+                <Route path="/dining" element={<Dining />} />
+                <Route path="/restaurant" element={<Dining />} />
+                <Route path="/pool" element={<Pool />} />
                 <Route path="/gallery" element={<Gallery />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/my-bookings" element={<MyBookings />} />

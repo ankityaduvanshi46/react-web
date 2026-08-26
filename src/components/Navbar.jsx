@@ -51,12 +51,11 @@ export const Navbar = () => {
             onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}
             className="flex items-center gap-3 group"
           >
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-resort-400 bg-transparent shadow-md group-hover:scale-105 transition-transform shrink-0 flex items-center justify-center">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-resort-400 bg-white shadow-md group-hover:scale-105 transition-transform shrink-0 flex items-center justify-center">
               <img
                 src="/assets/logo.jpg"
                 alt="Vashudhara Logo"
-                className="w-full h-full object-contain rounded-full"
-                style={{ background: 'transparent', mixBlendMode: 'multiply' }}
+                className="w-full h-full object-cover rounded-full"
               />
             </div>
             <div className="flex flex-col">

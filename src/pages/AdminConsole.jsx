@@ -32,6 +32,8 @@ export const AdminConsole = () => {
   const [mediaType, setMediaType] = useState('photo');
   const [mediaUrl, setMediaUrl] = useState('');
   const [mediaIsHero, setMediaIsHero] = useState(false);
+  const [mediaFilePreview, setMediaFilePreview] = useState(null);
+  const [roomImagePreview, setRoomImagePreview] = useState(null);
 
   const fetchAdminData = useCallback(async (isSilent = false) => {
     if (!token) return;
@@ -120,6 +122,7 @@ export const AdminConsole = () => {
   const handleSaveRoom = async (e) => {
     e.preventDefault();
     const amenitiesArr = roomAmenities.split(',').map((s) => s.trim()).filter(Boolean);
+    const finalImage = roomImagePreview || roomImageUrl || 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80';
     const roomPayload = {
       name: roomName,
       type: roomType,
@@ -127,7 +130,7 @@ export const AdminConsole = () => {
       capacity: parseInt(roomCapacity, 10),
       description: roomDesc,
       amenities: amenitiesArr,
-      images: [roomImageUrl]
+      images: [finalImage]
     };
 
     try {
@@ -144,8 +147,9 @@ export const AdminConsole = () => {
       });
 
       if (!res.ok) throw new Error('Failed to save room');
-      showToast(editingRoomId ? 'Room updated successfully' : 'New room created in MongoDB Atlas', 'success');
+      showToast(editingRoomId ? 'Room updated successfully' : 'New room created successfully', 'success');
       setIsRoomModalOpen(false);
+      setRoomImagePreview(null);
       fetchAdminData(true);
     } catch (err) {
       showToast(err.message, 'error');
@@ -176,10 +180,12 @@ export const AdminConsole = () => {
 
   const handleUploadMedia = async (e) => {
     e.preventDefault();
-    if (!mediaUrl) {
-      showToast('Please provide media URL or upload file', 'error');
+    if (!mediaUrl && !mediaFilePreview) {
+      showToast('Please choose a file to upload or enter an image URL', 'error');
       return;
     }
+
+    const finalUrl = mediaFilePreview || mediaUrl;
 
     try {
       const res = await fetch('/api/gallery', {
@@ -192,14 +198,15 @@ export const AdminConsole = () => {
           type: mediaType,
           title: mediaTitle,
           category: mediaCategory,
-          url: mediaUrl,
+          url: finalUrl,
           is_hero: mediaIsHero
         })
       });
       if (res.ok) {
-        showToast('Media saved permanently in MongoDB Atlas!', 'success');
+        showToast('Media saved successfully!', 'success');
         setMediaTitle('');
         setMediaUrl('');
+        setMediaFilePreview(null);
         setMediaIsHero(false);
         fetchAdminData(true);
       }
@@ -447,13 +454,39 @@ export const AdminConsole = () => {
 
                 <div>
                   <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
-                    Media URL
+                    Upload Image / Video
                   </label>
+                  <label className="flex flex-col items-center justify-center border-2 border-dashed border-stone-300 hover:border-resort-500 rounded-xl p-4 cursor-pointer bg-stone-50 hover:bg-resort-50 transition-colors mb-2">
+                    <input
+                      type="file"
+                      accept="image/*,video/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                          setMediaFilePreview(ev.target.result);
+                          setMediaUrl('');
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                    {mediaFilePreview ? (
+                      <img src={mediaFilePreview} alt="Preview" className="h-28 w-full object-cover rounded-lg mb-1" />
+                    ) : (
+                      <span className="text-xs text-stone-500 text-center">Click to upload from phone or laptop<br/>(JPG, PNG, WEBP, HEIC, MP4)</span>
+                    )}
+                  </label>
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="flex-1 h-px bg-stone-200"></div>
+                    <span className="text-[10px] text-stone-400 font-medium">OR paste URL</span>
+                    <div className="flex-1 h-px bg-stone-200"></div>
+                  </div>
                   <input
                     type="url"
-                    required
                     value={mediaUrl}
-                    onChange={(e) => setMediaUrl(e.target.value)}
+                    onChange={(e) => { setMediaUrl(e.target.value); setMediaFilePreview(null); }}
                     placeholder="https://..."
                     className="w-full px-4 py-2 rounded-xl border border-stone-200 text-xs"
                   />
@@ -743,15 +776,43 @@ export const AdminConsole = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-stone-700 uppercase mb-1">Image URL</label>
-                  <input
-                    type="url"
-                    required
-                    value={roomImageUrl}
-                    onChange={(e) => setRoomImageUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="w-full px-4 py-2 rounded-xl border border-stone-200 text-xs"
-                  />
+                  <label className="block text-xs font-bold text-stone-700 uppercase mb-1">Room Image</label>
+                  <div className="space-y-2">
+                    <label className="flex flex-col items-center justify-center border-2 border-dashed border-stone-300 hover:border-resort-500 rounded-xl p-4 cursor-pointer bg-stone-50 hover:bg-resort-50 transition-colors">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = (ev) => {
+                            setRoomImagePreview(ev.target.result);
+                            setRoomImageUrl('');
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                      />
+                      {roomImagePreview ? (
+                        <img src={roomImagePreview} alt="Preview" className="h-28 w-full object-cover rounded-lg mb-1" />
+                      ) : (
+                        <span className="text-xs text-stone-500 text-center">Click to upload from device<br/>(JPG, PNG, WEBP, HEIC)</span>
+                      )}
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-px bg-stone-200"></div>
+                      <span className="text-[10px] text-stone-400 font-medium">OR paste URL</span>
+                      <div className="flex-1 h-px bg-stone-200"></div>
+                    </div>
+                    <input
+                      type="url"
+                      value={roomImageUrl}
+                      onChange={(e) => { setRoomImageUrl(e.target.value); setRoomImagePreview(null); }}
+                      placeholder="https://..."
+                      className="w-full px-4 py-2 rounded-xl border border-stone-200 text-xs"
+                    />
+                  </div>
                 </div>
 
                 <button

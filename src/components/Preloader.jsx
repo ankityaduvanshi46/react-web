@@ -30,7 +30,8 @@ export const Preloader = () => {
           <img
             src="/assets/logo.jpg"
             alt="Vashudhara Resort Logo"
-            className="w-full h-full object-cover rounded-full"
+            className="w-full h-full object-contain rounded-full"
+            style={{ mixBlendMode: 'multiply', background: 'white' }}
           />
         </div>
       </div>

@@ -46,12 +46,17 @@ export const Navbar = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-resort-400 p-0.5 bg-white shadow-md group-hover:scale-105 transition-transform shrink-0">
+          <a
+            href="/"
+            onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}
+            className="flex items-center gap-3 group"
+          >
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-resort-400 bg-transparent shadow-md group-hover:scale-105 transition-transform shrink-0 flex items-center justify-center">
               <img
                 src="/assets/logo.jpg"
                 alt="Vashudhara Logo"
-                className="w-full h-full object-cover rounded-full"
+                className="w-full h-full object-contain rounded-full"
+                style={{ background: 'transparent', mixBlendMode: 'multiply' }}
               />
             </div>
             <div className="flex flex-col">
@@ -62,7 +67,7 @@ export const Navbar = () => {
                 Resort & Cottages
               </span>
             </div>
-          </Link>
+          </a>
 
           <nav className="hidden md:flex items-center gap-1 lg:gap-2">
             {navLinks.map((link) => (
